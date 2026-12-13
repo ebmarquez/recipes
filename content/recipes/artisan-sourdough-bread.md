@@ -18,14 +18,13 @@ meal_type: Bread
 main_ingredients:
   - Bread Flour
   - Sourdough Starter
-  - Salt
 key_technique: Bulk ferment with stretch-and-fold, cold proof overnight
 dietary:
   - Vegan
   - Contains Gluten
 special_notes: Requires an active sourdough starter and a Dutch oven
 date_created: 2026-07-11
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 prep_minutes: 30
 cook_minutes: null
 total_minutes: null

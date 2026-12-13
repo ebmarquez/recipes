@@ -4,8 +4,10 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import { recentRecipes } from '../lib/publication.ts';
 import { COLLECTION_NOTE } from '../lib/site.ts';
+import { searchDocument, serializeSearchData } from '../lib/recipe-search-data.ts';
 const recipes = recentRecipes(await getCollection('recipes'));
 const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const searchData = serializeSearchData(recipes.map(recipe => searchDocument(recipe)!));
 const choices = (key: 'cuisine' | 'category' | 'main_ingredients') =>
   [...new Set(recipes.flatMap(recipe => recipe.data[key]))].sort((a, b) => a.localeCompare(b));
 ---
@@ -28,8 +30,8 @@ const choices = (key: 'cuisine' | 'category' | 'main_ingredients') =>
     <form id="recipe-filters" class="filters" role="search" aria-label="Find a recipe" hidden>
       <div class="search-field">
         <label for="recipe-search">Search recipes &amp; ingredients</label>
-        <input id="recipe-search" name="q" type="search" placeholder="Try cilantro, corn, or a recipe name" autocomplete="off" aria-describedby="search-help" />
-        <p id="search-help" class="field-help">Search recipe names, categories, cuisines, ingredients, and tags.</p>
+        <input id="recipe-search" name="q" type="search" placeholder="Try taco, chicken, or broth" autocomplete="off" aria-describedby="search-help" />
+        <p id="search-help" class="field-help">Searches names, ingredients, tags and descriptions. Best matches first. Prefer a list? <a href={`${home}all-recipes/`}>See all recipes A-Z</a>.</p>
       </div>
       <div class="filter-grid">
         <div><label for="cuisine">Cuisine</label><select id="cuisine" name="cuisine"><option value="">All cuisines</option>{choices('cuisine').map(value => <option>{value}</option>)}</select></div>
@@ -45,6 +47,7 @@ const choices = (key: 'cuisine' | 'category' | 'main_ingredients') =>
     <p id="no-results" class="notice" hidden>No recipes match. Try another ingredient or clear your filters.</p>
     {recipes.length === 0 && <p class="notice">The recipe box is waiting for its first approved recipe.</p>}
   </section>
+  <script type="application/json" id="recipe-search-data" is:inline set:html={searchData} />
   <script>
     import '../scripts/browse.ts';
   </script>

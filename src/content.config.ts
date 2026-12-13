@@ -19,6 +19,8 @@ function approvedRecipeLoader(): Loader {
         const entries = await Promise.all(publishedRecipes(all).map(async recipe => ({
           id: recipe.data.slug,
           data: await parseData({ id: recipe.data.slug, data: recipe.data }),
+          // Published Markdown only; search reads its Ingredients section at build time.
+          body: recipe.body,
           rendered: await renderRecipe(recipe, all, config.base),
         })));
         // Only approved entries and transformed HTML enter Astro's content store.

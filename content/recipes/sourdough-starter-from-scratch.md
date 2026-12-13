@@ -17,7 +17,6 @@ difficulty: Easy
 meal_type: Baking Component
 main_ingredients:
   - Flour
-  - Water
 key_technique: Daily feeding with equal parts flour and water to cultivate wild yeast
 dietary:
   - Vegan
@@ -25,7 +24,7 @@ dietary:
 special_notes:
   Takes 7-14 days. Use whole wheat or rye flour for the first few days to kickstart activity
 date_created: 2026-06-20
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 prep_minutes: 5
 cook_minutes: 0
 total_minutes: null

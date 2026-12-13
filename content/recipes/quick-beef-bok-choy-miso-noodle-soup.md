@@ -1,7 +1,7 @@
 ---
 title: Quick Beef, Bok Choy & Miso Noodle Soup
 type: Recipe
-cuisine: Japanese-inspired
+cuisine: Japanese
 category: Soup
 tags:
   - recipe
@@ -32,7 +32,7 @@ dietary:
   - Contains Egg if using the fried egg topping
 special_notes: Quick, carb-forward soup for a family dinner before a hard workout; use cooked rice instead of noodles when preferred
 date_created: 2026-09-30
-date_modified: 2026-10-01
+date_modified: 2026-12-13
 date_published: 2026-09-30
 prep_minutes: 5
 cook_minutes: 15

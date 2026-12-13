@@ -4,7 +4,8 @@ import { readSources, publishedSources } from '../src/lib/sources.ts';
 import { publishedRecipes } from '../src/lib/publication.ts';
 import { canonicalUrl, publicPages, SITE_BASE } from '../src/lib/site.ts';
 import { readBlog, publishedPosts } from '../src/lib/blog.ts';
-import { publishedFixtures, sourceFixtures, blogFixtures, HIDDEN_BLOG, BLOG_QUERY, HIDDEN_RECIPE, INGREDIENT_QUERY, EXTERNAL_QUERY, TEST_URL, BLOG_PHOTO, RECIPE_PHOTO, HIDDEN_PHOTO, UNUSED_PHOTO } from './build-fixtures.ts';
+import { groupByInitial } from '../src/lib/recipe-index.ts';
+import { publishedFixtures, sourceFixtures, blogFixtures, HIDDEN_BLOG, BLOG_QUERY, RANKING_QUERY, HIDDEN_RECIPE, INGREDIENT_QUERY, EXTERNAL_QUERY, TEST_URL, BLOG_PHOTO, RECIPE_PHOTO, HIDDEN_PHOTO, UNUSED_PHOTO } from './build-fixtures.ts';
 
 const originals = publishedRecipes(await readRecipes());
 const recipes = [...originals, ...publishedFixtures];
@@ -12,9 +13,18 @@ const sources = publishedSources([...await readSources(), ...sourceFixtures]);
 const posts = publishedPosts([...await readBlog(), ...blogFixtures]);
 const cards = '[data-recipe-card]:visible';
 const recipePaths = recipes.map(({ data }) => `${data.slug}/`);
-const allPaths = ['./', 'sources/', 'blog/', 'search/', ...recipePaths, ...posts.map(post => `blog/${post.data.slug}/`)];
+const allPaths = ['./', 'all-recipes/', 'sources/', 'blog/', 'search/', ...recipePaths, ...posts.map(post => `blog/${post.data.slug}/`)];
 const knownQuick = recipes.filter(({ data }) => data.total_minutes !== null && data.total_minutes <= 30);
-const soupRecipes = recipes.filter(({ data }) => data.category.toLocaleLowerCase().includes('soup'));
+const strongSoup = recipes.filter(({ data }) =>
+  /\bsoups?\b/i.test([data.title, data.category, ...data.tags, ...data.main_ingredients].join(' ')));
+const visibleUrls = (page: import('@playwright/test').Page) => page.locator(cards).evaluateAll(elements =>
+  elements.map(element => element.getAttribute('data-url')!));
+const fixtureUrl = (slug: string) => `${SITE_BASE}${slug}/`;
+/** Type into the homepage search and wait until the debounced update has run (it writes ?q= to the address). */
+async function searchFor(page: import('@playwright/test').Page, query: string) {
+  await page.getByLabel('Search recipes & ingredients').fill(query);
+  await page.waitForFunction(expected => (new URLSearchParams(location.search).get('q') ?? '') === expected, query.trim());
+}
 
 test('published photos load with alt text, captions and credit while draft and unused images return 404', async ({ page, request, browser }) => {
   for (const [path, filename, alt] of [
@@ -73,13 +83,149 @@ test('homepage links to the blog without post previews on desktop, mobile, and w
   }
 });
 
-test('recipe search matches recipe metadata instead of incidental body mentions', async ({ page }) => {
+test('recipe search ranks title, category and tag matches above incidental mentions', async ({ page }) => {
   await page.goto('./');
-  await page.getByLabel('Search recipes & ingredients').fill('soup');
-  const visibleCards = page.locator('#recipe-list [data-recipe-card]:visible');
-  await expect(page.getByRole('status')).toHaveText(`${soupRecipes.length} recipes`);
-  const categories = await visibleCards.locator('.eyebrow').allTextContents();
-  expect(categories.every(category => category.toLocaleLowerCase().includes('soup'))).toBe(true);
+  await searchFor(page, 'soup');
+  await expect(page.locator(cards).first()).toBeVisible();
+  const urls = await visibleUrls(page);
+  expect(urls.length).toBeGreaterThanOrEqual(strongSoup.length);
+  expect(new Set(urls.slice(0, strongSoup.length))).toEqual(new Set(strongSoup.map(({ data }) => fixtureUrl(data.slug))));
+});
+
+test('E1 a singular word finds plural recipes, with title matches ranked first', async ({ page }) => {
+  await page.goto('./');
+  await searchFor(page, RANKING_QUERY);
+  await expect(page.locator(`[data-url="${fixtureUrl('test-build-rice-bowl')}"]`)).toBeVisible();
+  const urls = await visibleUrls(page);
+  const titled = urls.indexOf(fixtureUrl('test-build-crispy-tacos'));
+  const ingredientOnly = urls.indexOf(fixtureUrl('test-build-rice-bowl'));
+  expect(titled).toBeGreaterThanOrEqual(0);
+  expect(titled).toBeLessThan(ingredientOnly);
+  const titles = await page.locator(`${cards} h3`).allTextContents();
+  const firstNonTitle = titles.findIndex(title => !/\btacos?\b/i.test(title));
+  expect(titles.slice(firstNonTitle).some(title => /\btacos?\b/i.test(title))).toBe(false);
+  await expect(page.getByRole('status')).toHaveText(`${urls.length} ${urls.length === 1 ? 'recipe' : 'recipes'}`);
+});
+
+test('E2 clearing the search restores the original order and count', async ({ page }) => {
+  await page.goto('./');
+  const original = await visibleUrls(page);
+  expect(original).toHaveLength(recipes.length);
+  await searchFor(page, RANKING_QUERY);
+  await expect(page.getByRole('status')).not.toHaveText(`${recipes.length} recipes`);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByRole('status')).toHaveText(`${recipes.length} recipes`);
+  expect(await visibleUrls(page)).toEqual(original);
+  await searchFor(page, RANKING_QUERY);
+  await searchFor(page, '');
+  await expect(page.getByRole('status')).toHaveText(`${recipes.length} recipes`);
+  expect(await visibleUrls(page)).toEqual(original);
+});
+
+test('E3 a search in the address survives reload and back navigation', async ({ page }) => {
+  await page.goto(`./?q=${RANKING_QUERY}`);
+  await expect(page.getByLabel('Search recipes & ingredients')).toHaveValue(RANKING_QUERY);
+  const ranked = await visibleUrls(page);
+  expect(ranked.indexOf(fixtureUrl('test-build-crispy-tacos'))).toBeLessThan(ranked.indexOf(fixtureUrl('test-build-rice-bowl')));
+  await page.reload();
+  expect(await visibleUrls(page)).toEqual(ranked);
+  await page.goto('./?q=soup');
+  await page.goBack();
+  await expect(page.getByLabel('Search recipes & ingredients')).toHaveValue(RANKING_QUERY);
+  expect(await visibleUrls(page)).toEqual(ranked);
+});
+
+test('E4 result counts are announced and an empty search explains itself', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+  await searchFor(page, 'qzxnothingmatches');
+  await expect(page.getByRole('status')).toHaveText('0 recipes');
+  await expect(page.getByText('No recipes match.', { exact: false })).toBeVisible();
+  await searchFor(page, 'Synthetic crispy tacos');
+  await expect(page.getByRole('status')).toHaveText(/^\d+ recipes?$/);
+  await expect(page.locator(cards).first()).toHaveAttribute('data-url', fixtureUrl('test-build-crispy-tacos'));
+  await expect(page.getByText('No recipes match.', { exact: false })).toBeHidden();
+});
+
+test('E5 search and filters work together', async ({ page }) => {
+  await page.goto('./');
+  await searchFor(page, 'synthetic');
+  await page.getByLabel('Cuisine', { exact: true }).selectOption('Fixture Mexican');
+  const expected = publishedFixtures.filter(({ data }) => data.cuisine === 'Fixture Mexican').map(({ data }) => fixtureUrl(data.slug));
+  await expect(page.locator(cards)).toHaveCount(expected.length);
+  expect(new Set(await visibleUrls(page))).toEqual(new Set(expected));
+  await searchFor(page, RANKING_QUERY);
+  expect(new Set(await visibleUrls(page))).toEqual(new Set([fixtureUrl('test-build-crispy-tacos'), fixtureUrl('test-build-rice-bowl')]));
+});
+
+test('E6 the A-Z index lists every published recipe in order with working letter links', async ({ page, request }) => {
+  await page.goto('all-recipes/');
+  await expect(page).toHaveTitle('All recipes A-Z | The Everyday Table');
+  const items = page.locator('[data-index-item] a');
+  await expect(items).toHaveCount(recipes.length);
+  const titles = await items.allTextContents();
+  // Order and grouping rules are unit-tested (I1); here the page must follow them for real content.
+  expect(titles).toEqual(groupByInitial(recipes.map(({ data }) => data)).flatMap(group => group.items.map(item => item.title)));
+  expect(await page.content()).not.toContain(HIDDEN_RECIPE);
+  for (const href of await items.evaluateAll(links => links.map(link => link.getAttribute('href')!))) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+  const jump = page.getByRole('navigation', { name: 'Jump to letter' }).getByRole('link', { name: 'S', exact: true });
+  await jump.click();
+  await expect(page).toHaveURL(/#letter-s$/);
+  await expect(page.locator('#letter-s')).toBeInViewport();
+});
+
+test('E7 the A-Z index and the home list work without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${TEST_URL}all-recipes/`);
+    await expect(page.locator('[data-index-item]')).toHaveCount(recipes.length);
+    await page.getByRole('navigation', { name: 'Jump to letter' }).getByRole('link', { name: 'S', exact: true }).click();
+    await expect(page).toHaveURL(/#letter-s$/);
+    await page.goto(TEST_URL);
+    await expect(page.locator('#recipe-list [data-recipe-card]:visible')).toHaveCount(recipes.length);
+  } finally {
+    await context.close();
+  }
+});
+
+test('E8 every page links to the A-Z index from the main navigation, reachable by keyboard', async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const path of allPaths) {
+    await page.goto(path);
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'All recipes A-Z', exact: true }))
+      .toHaveAttribute('href', `${SITE_BASE}all-recipes/`);
+  }
+  await page.goto('./');
+  const link = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'All recipes A-Z', exact: true });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TEST_URL}all-recipes/`);
+});
+
+test('E9 site-wide search lists results in Pagefind relevance order', async ({ page }) => {
+  await page.goto(`search/?q=${INGREDIENT_QUERY}`);
+  await expect(page.getByRole('status')).toHaveText('2 results');
+  const expected = await page.evaluate(async query => {
+    const pagefind = await import(`${location.pathname.replace(/search\/$/, '')}pagefind/pagefind.js`);
+    const search = await pagefind.search(query);
+    const data = await Promise.all(search.results.map((result: { data(): Promise<{ url: string }> }) => result.data()));
+    return data.map(item => new URL(item.url, location.origin).pathname);
+  }, INGREDIENT_QUERY);
+  expect(await page.locator('[data-search-card]:visible').evaluateAll(elements =>
+    elements.map(element => element.getAttribute('data-url')))).toEqual(expected);
+});
+
+test('E10 search and the A-Z index fit a 375px phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  await searchFor(page, RANKING_QUERY);
+  await expect(page.locator(cards).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto('all-recipes/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('blog navigation, chronology, and recipe references use only published posts', async ({ page, request }) => {

@@ -9,6 +9,8 @@ export const HIDDEN_RECIPE = 'test-build-hidden-recipe';
 export const INGREDIENT_QUERY = 'Searchonlyparsley';
 export const EXTERNAL_QUERY = 'Qzxexternalreference';
 export const BLOG_QUERY = 'Qzxkitchennarrative';
+/** Singular form of the crispy-tacos fixture title; the rice bowl lists it only as an ingredient. */
+export const RANKING_QUERY = 'taco';
 export const HIDDEN_BLOG = 'test-build-hidden-blog';
 export const BLOG_PHOTO = 'test-build-blog-photo.webp';
 export const RECIPE_PHOTO = 'test-build-recipe-photo.webp';
@@ -68,6 +70,24 @@ Finish the synthetic preparation.
     total_minutes: 10, total_time: '10 minutes', cook_minutes: 0, cook_time: '0 minutes',
     date_published: '2026-09-14',
   }, body),
+  entry({
+    slug: 'test-build-crispy-tacos', title: 'Synthetic crispy tacos',
+    category: 'Fixture Main', cuisine: 'Fixture Mexican', tags: ['recipe', 'test', 'tacos'],
+    date_published: '2026-09-14',
+  }, body),
+  entry({
+    slug: 'test-build-rice-bowl', title: 'Synthetic rice bowl',
+    category: 'Fixture Main', cuisine: 'Fixture Mexican',
+    date_published: '2026-09-14',
+  }, `## Ingredients
+
+- 4 ${RANKING_QUERY} shells, crushed
+- 1 cup rice
+
+## Instructions
+
+1. Combine the synthetic ingredients.
+`),
   entry({
     slug: 'test-build-long-main', title: 'Synthetic over-thirty-minute main',
     category: 'Fixture Main', cuisine: 'Fixture Japanese',

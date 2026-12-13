@@ -15,6 +15,7 @@ tags:
   - braised
   - comfort-food
   - weekend-project
+  - consomme
 prep_time: 35 minutes
 cook_time: 3½-4 hours braising, plus chile preparation, optional searing and taco batches
 total_time: About 5 hours or longer; taco batches and tenderness determine completion
@@ -33,7 +34,7 @@ dietary:
   - Gluten-Free with suitable tortillas, broth and seasonings
 special_notes: Independently written adaptation for a personal recipe collection; no physical testing claimed.
 date_created: 2026-09-05
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 date_published: 2026-09-14
 prep_minutes: 35
 cook_minutes: null

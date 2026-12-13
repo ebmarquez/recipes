@@ -11,7 +11,7 @@ export const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const parsed = new Date(`${value}T00:00:00Z`);
   return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
 }, 'Use a real calendar date (YYYY-MM-DD)');
-const reserved = new Set(['index', '404', 'recipes', 'blog', 'photos', 'search', 'sources', 'local-drafts', 'pagefind', 'sitemap', 'sitemap.xml', 'robots', 'robots.txt', 'assets', '_astro', 'favicon']);
+const reserved = new Set(['index', '404', 'recipes', 'all-recipes', 'blog', 'photos', 'search', 'sources', 'local-drafts', 'pagefind', 'sitemap', 'sitemap.xml', 'robots', 'robots.txt', 'assets', '_astro', 'favicon']);
 
 export function isSafeExternalUrl(value: string): boolean {
   if (/[\s\\\u0000-\u001f\u007f]/.test(value) || !/^https?:\/\//i.test(value)) return false;

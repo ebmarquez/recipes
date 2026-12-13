@@ -12,6 +12,7 @@ tags:
   - cucumber
   - dill
   - no-cook
+  - salad
 prep_time: 10 minutes
 cook_time: No cooking
 total_time: About 20 minutes, including 10 minutes resting
@@ -20,14 +21,14 @@ difficulty: Easy
 meal_type: Side Dish
 main_ingredients:
   - Cucumber
-  - Pickled Red Onion
+  - Pickled Red Onions
   - Dill
 key_technique: Drain the pickled onions and taste after resting before adding more vinegar, sugar, or salt
 dietary:
   - Vegan with suitable pickled onions
 special_notes: AI-assisted recipe; no physical testing claimed. Uses already-prepared pickled onions.
 date_created: 2026-09-23
-date_modified: 2026-09-23
+date_modified: 2026-12-13
 date_published: 2026-09-23
 prep_minutes: 10
 cook_minutes: 0

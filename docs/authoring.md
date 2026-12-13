@@ -33,8 +33,10 @@ The single schema in `src\lib\recipe-contract.ts` is used by Astro and Node test
 | `type` | Exactly `Recipe` |
 | `slug` | Lowercase ASCII words/numbers separated by hyphens; matches filename |
 | `publication_status` | Exactly `draft` or `published` |
-| `cuisine`, `category`, `meal_type` | Nonempty text; use consistent existing vocabulary |
-| `tags`, `main_ingredients` | Nonempty lists of nonempty strings |
+| `cuisine`, `category` | One of the shared values in `src\lib\vocabulary.ts` (see Vocabulary) |
+| `meal_type` | Nonempty text; use consistent existing vocabulary |
+| `tags` | Nonempty list of lowercase words joined by hyphens, no repeats |
+| `main_ingredients` | Nonempty list; one spelling per ingredient; no salt or water |
 | `dietary` | List of strings; empty is allowed; not an allergen guarantee |
 | `difficulty` | `Easy`, `Medium`, or `Hard`; review/map other labels explicitly |
 | `prep_time`, `cook_time`, `total_time` | Human-readable strings; retain ranges and uncertainty |
@@ -123,8 +125,8 @@ it after successful deployment. The September 14, 2026 launch uses `2026-09-14`.
 A new valid draft requires no site-code change. Drafts are validated but excluded
 before Astro stores content. They are not in public routes, home-page data, filter choices,
 search, the sitemap, or downloadable static payloads. The public sitemap
-contains the home page, source library, blog index, site search, and published
-recipe and blog pages only.
+contains the home page, the A-Z recipe index, source library, blog index, site
+search, and published recipe and blog pages only.
 No feed is emitted.
 Contract tests read the actual parent-owned template; the browser build uses a
 template-derived draft to verify that it remains outside generated output.
@@ -137,6 +139,45 @@ missing dates cannot pass the deployment gate.
 
 Draft status is never a privacy mechanism for a public Git repository. Keep truly
 private material out of source files, branches, PRs, and Git history.
+
+## Vocabulary
+
+`npm run test:content` and the build check every recipe, draft or published,
+against the shared vocabulary in `src\lib\vocabulary.ts`:
+
+- `cuisine` and `category` must be one of the listed values. To add a new one,
+  add it to that file in the same change as the recipe.
+- `main_ingredients` must use one spelling per ingredient across the whole
+  collection (for example always `Sweet Potatoes`, never also `Sweet Potato`).
+  Salt, water and ice are pantry staples; list them only under Ingredients.
+- `tags` are lowercase words joined by hyphens, such as `air-fryer`, with no
+  repeats. Include a dish-type tag (`tacos`, `soup`, `salad`, `sauce`, `pasta`)
+  when the title does not already say it.
+
+Errors name the file and field, for example
+`cabbage-lime-slaw.md: cuisine "Mexican-ish" is not in the shared list`.
+
+## How recipe search works
+
+The home page search box ranks published recipes with `src\lib\recipe-search.ts`.
+It reads the title, tags, main ingredients, category, cuisine, the bullets in the
+recipe's own `## Ingredients` section, and the description. Words in Notes or
+Instructions are not searched, so a passing mention does not pull a recipe in.
+
+- Matches ignore case and accents, and singular and plural forms match
+  (`taco` finds `Tacos`, `consomme` finds `Consommé`).
+- The word still being typed matches the start of words (`chick` finds chicken).
+- Every word typed must appear somewhere in the recipe.
+- A few one-way synonyms help: `broth` also finds stock and consommé,
+  `instant pot` and `pressure cooker` find each other. Edit the lists at the
+  top of `recipe-search.ts`, with a test, to add more.
+- Results are ranked: a title match counts most, then tags and main
+  ingredients, then category and cuisine, then ingredient lines, then the
+  description. Ties sort A-Z.
+
+`/all-recipes/` lists every published recipe A-Z with letter jump links and
+needs no JavaScript. `/search/` uses Pagefind to search full recipe pages and
+blog posts, best match first.
 
 ## External source library
 
