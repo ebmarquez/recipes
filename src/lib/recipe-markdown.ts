@@ -43,6 +43,28 @@ function setHeadings(tree: Root): Set<string> {
   return ids;
 }
 
+/**
+ * Plain text of each bullet in the `## Ingredients` section, nested bullets
+ * included. Uses the same rules as the rendered ingredient checkboxes, so
+ * search reads the one authored ingredient list rather than a second copy.
+ */
+export function ingredientLines(markdown: string): string[] {
+  const tree = parser.parse(markdown);
+  const lines: string[] = [];
+  let section = '';
+  for (const node of tree.children) {
+    if (node.type === 'heading' && node.depth <= 2) section = sectionName(node);
+    if (section !== 'ingredients' || node.type !== 'list' || node.ordered) continue;
+    walk(node, item => {
+      if (item.type !== 'listItem') return;
+      const text = (item as ListItem).children.filter(child => child.type !== 'list')
+        .map(child => toString(child)).join(' ').replace(/\s+/g, ' ').trim();
+      if (text) lines.push(text);
+    });
+  }
+  return lines;
+}
+
 function resolveLink(url: string, entry: MarkdownEntry, entries: RecipeEntry[], posts?: MarkdownEntry[]): { target?: MarkdownEntry; fragment: string; blog?: boolean } {
   const fail = (detail: string): never => { throw new Error(`${entry.filename}: invalid link URL "${url}": ${detail}`); };
   if (isSafeExternalUrl(url)) return { fragment: '' };
