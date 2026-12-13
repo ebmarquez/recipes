@@ -5,6 +5,7 @@ const input = document.querySelector<HTMLInputElement>('#site-search')!;
 const status = document.querySelector<HTMLElement>('#site-search-status')!;
 const errorMessage = document.querySelector<HTMLElement>('#site-search-error')!;
 const empty = document.querySelector<HTMLElement>('#site-search-empty')!;
+const list = document.querySelector<HTMLElement>('[data-search-card]')?.parentElement;
 const cards = [...document.querySelectorAll<HTMLElement>('[data-search-card]')];
 let revision = 0;
 let timer: ReturnType<typeof setTimeout>;
@@ -16,7 +17,7 @@ async function update() {
   if (query) params.set('q', query);
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
   errorMessage.hidden = true;
-  let matches: Set<string> | undefined;
+  let matches: string[] | undefined;
   if (query) {
     status.textContent = 'Searching recipes and posts...';
     try {
@@ -29,11 +30,16 @@ async function update() {
     }
   }
   if (current !== revision) return;
+  const rank = new Map(matches?.map((path, position) => [path, position]));
+  const ordered = matches
+    ? cards.toSorted((a, b) => (rank.get(a.dataset.url!) ?? Infinity) - (rank.get(b.dataset.url!) ?? Infinity))
+    : cards;
   let count = 0;
-  for (const card of cards) {
-    card.hidden = !!matches && !matches.has(card.dataset.url!);
+  for (const card of ordered) {
+    card.hidden = !!matches && !rank.has(card.dataset.url!);
     if (!card.hidden) count++;
   }
+  if (list && ordered.some((card, position) => list.children[position] !== card)) list.append(...ordered);
   status.textContent = `${count} ${count === 1 ? 'result' : 'results'}${errorMessage.hidden ? '' : ' shown (search unavailable)'}`;
   empty.hidden = count !== 0;
 }

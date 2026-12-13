@@ -22,6 +22,7 @@ export interface SitemapPage {
 export function publicPages(recipes: { data: Recipe }[], posts: { data: BlogPost }[] = []): SitemapPage[] {
   return [
     { url: canonicalUrl(SITE_BASE) },
+    { url: canonicalUrl(`${SITE_BASE}all-recipes/`) },
     { url: canonicalUrl(`${SITE_BASE}sources/`) },
     { url: canonicalUrl(`${SITE_BASE}blog/`) },
     { url: canonicalUrl(`${SITE_BASE}search/`) },

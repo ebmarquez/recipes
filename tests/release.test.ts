@@ -58,7 +58,7 @@ test('public URLs, sitemap and robots respect the configured origin/base and exc
   assert.throws(() => canonicalUrl(`${SITE_BASE}?q=carrot`), /query/);
   assert.throws(() => canonicalUrl(`${SITE_BASE}#ingredients`), /fragment/);
   assert.deepEqual(pages.map(page => page.url), [
-    `${SITE_ORIGIN}${SITE_BASE}`, `${SITE_ORIGIN}${SITE_BASE}sources/`,
+    `${SITE_ORIGIN}${SITE_BASE}`, `${SITE_ORIGIN}${SITE_BASE}all-recipes/`, `${SITE_ORIGIN}${SITE_BASE}sources/`,
     `${SITE_ORIGIN}${SITE_BASE}blog/`, `${SITE_ORIGIN}${SITE_BASE}search/`,
     `${SITE_ORIGIN}${SITE_BASE}${recipes[0].data.slug}/`,
   ]);

@@ -18,7 +18,7 @@ export async function verifyOutput(directory = join(process.cwd(), 'dist')): Pro
   const posts = publishedPosts(allPosts);
   const expectedPhotos = new Set(publishedPhotoNames([...allRecipes, ...allPosts]).map(filename => `photos/${filename}`));
   const actualPhotos = new Set<string>();
-  const expectedHtml = new Set(['index.html', '404.html', 'sources/index.html', 'blog/index.html', 'search/index.html',
+  const expectedHtml = new Set(['index.html', '404.html', 'all-recipes/index.html', 'sources/index.html', 'blog/index.html', 'search/index.html',
     ...recipes.map(({ data }) => `${data.slug}/index.html`),
     ...posts.map(({ data }) => `blog/${data.slug}/index.html`)]);
   const actualHtml = new Set<string>();
@@ -68,6 +68,10 @@ export async function verifyOutput(directory = join(process.cwd(), 'dist')): Pro
   assert.equal((homeHtml.match(/\bdata-recipe-card\b/g) ?? []).length, recipes.length, 'Blog cards must not affect recipe counts');
   assert.equal((homeHtml.match(/\bdata-blog-card\b/g) ?? []).length, 0, 'Homepage must link to the blog without displaying post previews');
   assert.ok(homeHtml.includes(`href="${SITE_BASE}blog/"`), 'Homepage must retain a link to the blog');
+  verifySearchData(homeHtml, recipes.map(({ data }) => data.slug));
+  const indexHtml = await readFile(join(directory, 'all-recipes', 'index.html'), 'utf8');
+  assert.equal((indexHtml.match(/\bdata-index-item\b/g) ?? []).length, recipes.length, 'A-Z index must list exactly the published recipes');
+  assert.ok(!indexHtml.includes('data-pagefind-body'), 'The A-Z index must not enter Pagefind');
   const searchHtml = await readFile(join(directory, 'search', 'index.html'), 'utf8');
   assert.equal((searchHtml.match(/\bdata-search-card\b/g) ?? []).length, recipes.length + posts.length, 'Site search must list published recipes and posts');
   assert.ok(!blogHtml.includes('data-pagefind-body') && !searchHtml.includes('data-pagefind-body'), 'Listing pages must not enter Pagefind');
@@ -76,5 +80,19 @@ export async function verifyOutput(directory = join(process.cwd(), 'dist')): Pro
   assert.ok(!sourceHtml.includes('data-pagefind-body'), 'External sources must not enter recipe search');
   assert.equal(await readFile(join(directory, 'sitemap.xml'), 'utf8'), renderSitemap(publicPages(allRecipes, allPosts)));
   assert.equal(await readFile(join(directory, 'robots.txt'), 'utf8'), robotsText());
-  console.log(`Verified clean release output: ${recipes.length} recipes, ${posts.length} blog posts, ${sources.length} external references, ${recipes.length + posts.length + 4} sitemap pages.`);
+  console.log(`Verified clean release output: ${recipes.length} recipes, ${posts.length} blog posts, ${sources.length} external references, ${recipes.length + posts.length + 5} sitemap pages.`);
+}
+
+/** Largest allowed embedded search payload, in bytes. */
+export const SEARCH_DATA_BUDGET = 100_000;
+
+/** O1: the homepage search data holds exactly the published recipes and stays small. */
+export function verifySearchData(homeHtml: string, publishedSlugs: string[]): void {
+  const match = homeHtml.match(/<script type="application\/json" id="recipe-search-data">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'Homepage must embed recipe search data');
+  const bytes = Buffer.byteLength(match[1]);
+  assert.ok(bytes < SEARCH_DATA_BUDGET, `Recipe search data is ${bytes} bytes; budget is ${SEARCH_DATA_BUDGET}`);
+  const documents = JSON.parse(match[1]) as { slug: string; ingredients: string[] }[];
+  assert.deepEqual(documents.map(item => item.slug).toSorted(), publishedSlugs.toSorted(), 'Search data must contain exactly the published recipes');
+  assert.ok(documents.every(item => Array.isArray(item.ingredients)), 'Search data entries need ingredient lines');
 }
