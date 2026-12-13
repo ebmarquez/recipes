@@ -67,9 +67,15 @@ const SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map([
   ['prawn', ['shrimp']],
 ]);
 
-/** Lowercase and remove accents: "Consommé" -> "consomme". */
+/** Letters that Unicode does not split into a base letter plus an accent. */
+const SPECIAL_LETTERS: Readonly<Record<string, string>> = {
+  'ł': 'l', 'ø': 'o', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ı': 'i',
+};
+
+/** Lowercase and remove accents: "Consommé" -> "consomme", "Łazanki" -> "lazanki". */
 export function foldText(value: string): string {
-  return value.normalize('NFD').replace(/\p{M}+/gu, '').toLocaleLowerCase('en-US');
+  return value.normalize('NFD').replace(/\p{M}+/gu, '').toLocaleLowerCase('en-US')
+    .replace(/[łøđðþæœßı]/g, letter => SPECIAL_LETTERS[letter]);
 }
 
 function splitWords(value: string): string[] {
@@ -209,7 +215,12 @@ export function searchRecipes(index: SearchIndex, query: string): SearchResult[]
     .map(({ slug, score }) => ({ slug, score }));
 }
 
+/** A title folded for sorting: no accents, no case, no leading emoji or symbols. */
+export function titleSortKey(title: string): string {
+  return foldText(title).replace(/^[^a-z0-9]+/, '');
+}
+
 /** Accent- and case-insensitive A-Z comparison used for ties and the index page. */
 export function compareTitles(a: string, b: string): number {
-  return foldText(a).localeCompare(foldText(b), 'en-US');
+  return titleSortKey(a).localeCompare(titleSortKey(b), 'en-US');
 }

@@ -141,7 +141,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
 /* All recipes A-Z */
-.letter-jump { position: sticky; top: 0; z-index: 2; background: var(--paper); border-block: 1px solid var(--line); padding: .35rem 0; margin-block: 1.5rem 1rem; }
+.letter-jump { position: static; background: var(--paper); border-block: 1px solid var(--line); padding: .35rem 0; margin-block: 1.5rem 1rem; }
 .letter-jump ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem; }
 .letter-jump a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 650; text-decoration: none; }
 .letter-jump a:hover { text-decoration: underline; }
@@ -150,3 +150,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .index-list li { break-inside: avoid; padding: .45rem 0; display: flex; flex-direction: column; }
 .index-list a { font-size: 1.08rem; font-weight: 600; }
 .index-meta { font-size: .82rem; color: var(--muted); }
+@media (min-width: 801px) {
+  .letter-jump { position: sticky; top: 0; z-index: 2; }
+}

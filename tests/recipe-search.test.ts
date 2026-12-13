@@ -28,6 +28,10 @@ const slugs = (query: string) => searchRecipes(index, query)?.map(result => resu
 test('U1 text folding removes accents and case', () => {
   assert.equal(foldText('Consommé'), 'consomme');
   assert.equal(foldText('ÁRBOL'), 'arbol');
+  // Letters that are not accented forms still fold to plain ASCII.
+  assert.equal(foldText('Łazanki'), 'lazanki');
+  assert.equal(foldText('Smørrebrød Crème Brûlée Straße'), 'smorrebrod creme brulee strasse');
+  assert.deepEqual(searchRecipes(buildSearchIndex([doc({ slug: 'lazanki', title: 'Łazanki (Polish Pasta)' })]), 'lazanki')?.map(r => r.slug), ['lazanki']);
   assert.deepEqual(slugs('consomme'), ['birria']);
   assert.deepEqual(slugs('ÁRBOL'), ['birria']);
   assert.deepEqual(slugs('arbol'), ['birria']);
@@ -161,8 +165,13 @@ test('I1 the A-Z index groups by first letter, ignoring case and accents', () =>
     { title: 'zucchini bread', slug: 'z' }, { title: 'Árbol salsa', slug: 'arbol' },
     { title: 'apple pie', slug: 'apple' }, { title: '3-Bean Chili', slug: 'three' },
     { title: 'Banana Bread', slug: 'banana' }, { title: 'Avocado Toast', slug: 'avocado' },
+    { title: '🌶️ Chipotle BBQ Sauce', slug: 'chipotle' }, { title: 'Łazanki', slug: 'lazanki' },
+    { title: 'Cabbage Slaw', slug: 'cabbage' },
   ]);
-  assert.deepEqual(groups.map(group => group.letter), ['#', 'A', 'B', 'Z']);
+  assert.deepEqual(groups.map(group => group.letter), ['#', 'A', 'B', 'C', 'L', 'Z']);
+  // A leading emoji or symbol is skipped when filing and sorting a title.
+  assert.deepEqual(groups[3].items.map(item => item.slug), ['cabbage', 'chipotle']);
+  assert.deepEqual(groups[4].items.map(item => item.slug), ['lazanki']);
   assert.deepEqual(groups[1].items.map(item => item.slug), ['apple', 'arbol', 'avocado']);
   assert.deepEqual(groups[0].items.map(item => item.slug), ['three']);
 });

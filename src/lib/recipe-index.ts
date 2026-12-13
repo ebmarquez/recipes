@@ -1,4 +1,4 @@
-import { compareTitles, foldText } from './recipe-search.ts';
+import { compareTitles, titleSortKey } from './recipe-search.ts';
 
 export interface IndexItem {
   title: string;
@@ -13,7 +13,7 @@ export interface IndexGroup<T extends IndexItem> {
 }
 
 export function initialOf(title: string): string {
-  const first = foldText(title.trim()).charAt(0).toUpperCase();
+  const first = titleSortKey(title).charAt(0).toUpperCase();
   return /^[A-Z]$/.test(first) ? first : '#';
 }
 
