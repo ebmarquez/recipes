@@ -3,7 +3,7 @@ title: Pressure Cooker Birria Tacos
 slug: pressure-cooker-birria-tacos
 description: Chuck and bone-in shank pressure-cooked in a blended dried-chile sauce, shredded, then crisped with cheese and served with consommé for dipping.
 type: Recipe
-publication_status: draft
+publication_status: published
 cuisine: Mexican
 category: Main Dish
 tags:
@@ -34,7 +34,7 @@ dietary:
 special_notes: Independently written adaptation of a saved social-media recipe (episode 1, Mexico, in a food-from-around-the-world series); no physical testing claimed. Quantities for salt and pepper, tortillas, cheese, onion, cilantro and limes were not in the saved recipe.
 date_created: 2026-12-13
 date_modified: 2026-12-13
-date_published: null
+date_published: 2026-12-13
 prep_minutes: null
 cook_minutes: null
 total_minutes: null
