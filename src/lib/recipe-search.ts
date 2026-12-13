@@ -130,6 +130,8 @@ interface IndexedField {
 export interface IndexedRecipe {
   slug: string;
   title: string;
+  /** Folded title used to break ties A-Z, computed once. */
+  sortKey: string;
   titleKey: string;
   fields: IndexedField[];
   titleField: IndexedField;
@@ -157,6 +159,7 @@ export function buildSearchIndex(documents: readonly SearchDocument[]): SearchIn
     return {
       slug: document.slug,
       title: document.title,
+      sortKey: titleSortKey(document.title),
       titleKey: titleKey(document.title),
       fields,
       titleField: fields[0],
@@ -187,7 +190,7 @@ export function searchRecipes(index: SearchIndex, query: string): SearchResult[]
     };
   });
   const queryKey = terms.map(stemWord).join(' ');
-  const results: (SearchResult & { title: string })[] = [];
+  const results: (SearchResult & { sortKey: string })[] = [];
   for (const recipe of index) {
     let score = 0;
     let allInTitle = true;
@@ -208,11 +211,15 @@ export function searchRecipes(index: SearchIndex, query: string): SearchResult[]
     if (!matchedAll) continue;
     if (allInTitle) score += ALL_TERMS_IN_TITLE_BONUS;
     if (recipe.titleKey === queryKey) score += EXACT_TITLE_BONUS;
-    results.push({ slug: recipe.slug, score: Math.round(score * 100) / 100, title: recipe.title });
+    results.push({ slug: recipe.slug, score: Math.round(score * 100) / 100, sortKey: recipe.sortKey });
   }
   return results
-    .toSorted((a, b) => b.score - a.score || compareTitles(a.title, b.title) || a.slug.localeCompare(b.slug))
+    .toSorted((a, b) => b.score - a.score || compareKeys(a.sortKey, b.sortKey) || compareKeys(a.slug, b.slug))
     .map(({ slug, score }) => ({ slug, score }));
+}
+
+function compareKeys(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** A title folded for sorting: no accents, no case, no leading emoji or symbols. */
@@ -222,5 +229,5 @@ export function titleSortKey(title: string): string {
 
 /** Accent- and case-insensitive A-Z comparison used for ties and the index page. */
 export function compareTitles(a: string, b: string): number {
-  return titleSortKey(a).localeCompare(titleSortKey(b), 'en-US');
+  return compareKeys(titleSortKey(a), titleSortKey(b));
 }
