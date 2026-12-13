@@ -21,7 +21,7 @@ difficulty: Easy
 meal_type: Side Dish
 main_ingredients:
   - Carrots
-  - Parmesan Cheese
+  - Parmesan
   - Garlic
   - Olive Oil
 key_technique: Add garlic and grated cheese after the first roasting interval
@@ -31,7 +31,7 @@ dietary:
   - Vegetarian with suitable cheese
 special_notes: Independently written adaptation for a personal recipe collection; no physical testing claimed.
 date_created: 2025-12-19
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 date_published: 2026-09-14
 prep_minutes: 10
 cook_minutes: 20

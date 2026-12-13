@@ -1,7 +1,7 @@
 ---
 title: Cabbage and Lime Slaw
 type: Recipe
-cuisine: Mexican-Inspired
+cuisine: Mexican
 category: Side Dish
 tags:
   - recipe
@@ -12,6 +12,7 @@ tags:
   - vegetarian
   - budget-meal
   - no-cook
+  - salad
 prep_time: 10 minutes
 cook_time: 0 minutes
 total_time: 15-20 minutes including rest
@@ -28,7 +29,7 @@ dietary:
   - Gluten-Free
 special_notes: Inexpensive no-cook side that adds crunch and acidity
 date_created: 2026-09-05
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 prep_minutes: 10
 cook_minutes: 0
 total_minutes: null

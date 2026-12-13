@@ -78,8 +78,10 @@ when previewed locally.
 | `npm run verify:output` | Verify the clean deployment output against the current published collection |
 
 Search needs the generated Pagefind index: use **build + preview**, not `dev`.
-The home page searches full hosted recipes and keeps ingredient/time filters
-recipe-only. **Search** in the navigation searches both recipes and blog posts;
+The home page search ranks recipes by title, tags, ingredients and description
+and keeps ingredient/time filters recipe-only (see *How recipe search works*
+in `docs\authoring.md`). **All recipes A-Z** (`/all-recipes/`) lists every
+published recipe alphabetically. **Search** in the navigation searches both recipes and blog posts;
 external source cards stay outside Pagefind. Without JavaScript, all published
 recipes and posts, source links, ingredient checkboxes, jump links, and browser
 printing remain available.
@@ -266,6 +268,9 @@ and [custom-domain configuration](https://docs.github.com/en/pages/configuring-a
 | `src\pages\sources.astro` | Clearly labeled external source library |
 | `src\pages\blog` | Blog index and published post routes |
 | `src\pages\search.astro` | Site-wide recipe and blog search |
+| `src\pages\all-recipes.astro` | A-Z index of published recipes |
+| `src\lib\recipe-search.ts`, `src\lib\recipe-search-data.ts` | Home page recipe search ranking and its build-time data |
+| `src\lib\vocabulary.ts` | Shared cuisines, categories and main-ingredient rules |
 | `src\pages\photos\[filename].webp.ts` | Static photo endpoints selected from published entries |
 | `src\preview` | Blog draft and photo routes injected only into the development server |
 | `.github\agents` | Cooking, blog drafting, editorial review, and topic planning agents |
@@ -275,8 +280,8 @@ Canonical recipe paths are `/<slug>/`, without the old `/recipes/` prefix.
 Recently added recipes use publication dates when
 present, then modified/created dates with a stable title tie-break.
 Blog paths are `/blog/<slug>/`, with newest publication dates first
-and slug tie-breaks. The sitemap contains the home, source library, blog index,
-site search, and published recipe/post pages. Drafts, individual source-card
+and slug tie-breaks. The sitemap contains the home, A-Z index, source library,
+blog index, site search, and published recipe/post pages. Drafts, individual source-card
 targets, fixtures in release output, and 404 are excluded. No feed is generated.
 
 `/robots.txt` points to `https://kitchen.familymarquez.com/sitemap.xml`.

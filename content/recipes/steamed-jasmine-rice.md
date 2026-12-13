@@ -18,15 +18,13 @@ difficulty: Easy
 meal_type: Side Dish
 main_ingredients:
   - Jasmine Rice
-  - Water
-  - Salt
 key_technique: Keeping the lid closed during cooking and resting for even steaming
 dietary:
   - Vegan without butter
   - Gluten-Free
 special_notes: Designed as a side for Maple Soy Air Fryer Chicken Thighs
 date_created: 2026-09-01
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 prep_minutes: 5
 cook_minutes: 15
 total_minutes: 30

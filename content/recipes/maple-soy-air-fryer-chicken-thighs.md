@@ -4,7 +4,7 @@ slug: maple-soy-air-fryer-chicken-thighs
 description: Cook the seasoned thighs in the air fryer and make a separate garlic-maple glaze on the stove.
 type: Recipe
 publication_status: published
-cuisine: Asian-Fusion
+cuisine: Asian-Inspired
 category: Main Dish
 tags:
   - recipe
@@ -33,7 +33,7 @@ dietary:
   - Contains Gluten unless suitable substitutes are used
 special_notes: Independently written adaptation for a personal recipe collection; no physical testing claimed.
 date_created: 2026-09-01
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 date_published: 2026-09-14
 prep_minutes: 10
 cook_minutes: null

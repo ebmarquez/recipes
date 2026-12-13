@@ -20,7 +20,7 @@ yield: about 4 cups brine (1 large jar)
 difficulty: Easy
 meal_type: Condiment
 main_ingredients:
-  - Red Onions
+  - Red Onion
   - Red Wine Vinegar
   - Garlic
   - Peppercorns
@@ -30,7 +30,7 @@ dietary:
   - Gluten-Free with suitable vinegar
 special_notes: Independently written adaptation for a personal recipe collection; no physical testing claimed.
 date_created: 2026-06-13
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 date_published: 2026-09-14
 prep_minutes: 5
 cook_minutes: 5

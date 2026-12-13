@@ -13,6 +13,7 @@ tags:
   - beef
   - slow-simmered
   - make-ahead
+  - sauce
 prep_time: 15 minutes
 cook_time: About 2 hours or longer, including browning, reductions and a 1 1/2-2-hour simmer
 total_time: 15 minutes preparation plus about 2 hours or longer cooking
@@ -32,7 +33,7 @@ dietary:
   - Contains Alcohol
 special_notes: Independently written from supplied quantities and method with AI assistance; the original source is unknown and no physical testing is claimed.
 date_created: 2026-10-25
-date_modified: 2026-10-25
+date_modified: 2026-12-13
 date_published: 2026-10-25
 prep_minutes: 15
 cook_minutes: null

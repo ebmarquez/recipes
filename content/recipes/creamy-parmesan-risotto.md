@@ -10,6 +10,7 @@ tags:
   - parmesan
   - comfort-food
   - vegetarian
+  - rice
 prep_time: 10 minutes
 cook_time: About 26-32 minutes, plus warming broth
 total_time: About 36-42 minutes or longer
@@ -18,7 +19,7 @@ difficulty: Medium
 meal_type: Dinner
 main_ingredients:
   - Arborio Rice
-  - Parmesan Cheese
+  - Parmesan
   - White Wine
   - Butter
   - Chicken Broth
@@ -29,7 +30,7 @@ dietary:
   - Gluten-Free with suitable broth
 special_notes: Finished risotto should slowly spread across the plate, not stand stiffly
 date_created: 2026-07-19
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 prep_minutes: 10
 cook_minutes: null
 total_minutes: null

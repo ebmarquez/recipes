@@ -19,7 +19,7 @@ meal_type: Dinner
 main_ingredients:
   - Corn Tortillas
   - Black Beans
-  - Sweet Potato
+  - Sweet Potatoes
   - Zucchini
   - Poblano Pepper
   - Mexican Blend Cheese
@@ -30,7 +30,7 @@ dietary:
   - Contains Gluten with homemade flour-based sauce
 special_notes: "Vegan swap: use oil, dairy-free cheese, and dairy-free crema or omit crema"
 date_created: 2026-06-13
-date_modified: 2026-09-14
+date_modified: 2026-12-13
 prep_minutes: 15
 cook_minutes: null
 total_minutes: null
